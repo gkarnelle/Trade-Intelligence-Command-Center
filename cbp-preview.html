@@ -1,0 +1,775 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080d17">
+
+  <title>Trade Intelligence Command Center</title>
+
+  <style>
+    :root {
+      --bg: #080d17;
+      --panel: #111a2b;
+      --cyan: #54d8ff;
+      --purple: #b18cff;
+      --text: #f2f6ff;
+      --muted: #a9b9d0;
+      --border: #2b3c58;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", Arial, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(
+          ellipse at 90% 0%,
+          rgba(109, 63, 190, 0.22),
+          transparent 45%
+        ),
+        radial-gradient(
+          ellipse at 0% 20%,
+          rgba(25, 157, 220, 0.12),
+          transparent 40%
+        ),
+        var(--bg);
+    }
+
+    a {
+      color: var(--cyan);
+    }
+
+    a:hover {
+      color: white;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    header {
+      padding: 42px 7%;
+      border-bottom: 1px solid var(--border);
+      background: rgba(8, 13, 23, 0.85);
+    }
+
+    .header-content {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 24px;
+    }
+
+    .avatar {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      border: 3px solid var(--cyan);
+      object-fit: cover;
+      box-shadow:
+        0 0 20px rgba(84, 216, 255, 0.4),
+        0 0 35px rgba(177, 140, 255, 0.2);
+    }
+
+    .eyebrow {
+      color: var(--purple);
+      font-size: 12px;
+      font-weight: bold;
+      letter-spacing: 2px;
+    }
+
+    h1 {
+      margin: 10px 0;
+      font-size: clamp(28px, 4vw, 44px);
+      background: linear-gradient(
+        90deg,
+        white,
+        var(--cyan),
+        var(--purple)
+      );
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .subtitle,
+    .muted {
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .subtitle {
+      margin: 0;
+    }
+
+    main {
+      max-width: 1250px;
+      margin: auto;
+      padding: 32px 24px 60px;
+    }
+
+
+    .development-notice {
+      margin-bottom: 24px;
+      padding: 20px 24px;
+      border: 1px solid rgba(177, 140, 255, 0.55);
+      border-left: 4px solid var(--purple);
+      border-radius: 12px;
+      background: rgba(177, 140, 255, 0.09);
+    }
+
+    .development-notice h2 {
+      margin: 0 0 8px;
+      font-size: 19px;
+      color: var(--text);
+    }
+
+    .development-notice p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .toolbar h2 {
+      margin: 0 0 8px;
+    }
+
+    .toolbar p {
+      margin: 0;
+    }
+
+    .button {
+      padding: 12px 18px;
+      border: 1px solid #7189e5;
+      border-radius: 10px;
+      background: linear-gradient(
+        120deg,
+        #1378c8,
+        #7651c9
+      );
+      color: white;
+      font-weight: bold;
+    }
+
+    .button:disabled {
+      opacity: 0.55;
+      cursor: wait;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(
+        auto-fit,
+        minmax(190px, 1fr)
+      );
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .stat,
+    .panel {
+      padding: 24px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: rgba(17, 26, 43, 0.94);
+    }
+
+    .stat {
+      border-top: 2px solid var(--cyan);
+    }
+
+    .stat:nth-child(even) {
+      border-top-color: var(--purple);
+    }
+
+    .stat-label {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: bold;
+      letter-spacing: 1px;
+    }
+
+    .stat-value {
+      display: block;
+      margin: 14px 0 8px;
+      color: var(--cyan);
+      font-size: 28px;
+      font-weight: bold;
+    }
+
+    .stat-note {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .panel h2 {
+      margin: 0 0 10px;
+    }
+
+    .feed-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 24px 0;
+    }
+
+    .filter {
+      padding: 10px 14px;
+      border: 1px solid #45456d;
+      border-radius: 9px;
+      background: rgba(177, 140, 255, 0.1);
+      color: #d8c8ff;
+    }
+
+    .filter:hover,
+    .filter.active {
+      border-color: var(--cyan);
+      background: rgba(84, 216, 255, 0.15);
+      color: var(--cyan);
+    }
+
+    .search {
+      display: block;
+      width: 100%;
+      padding: 13px 16px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      outline: none;
+      background: #080f1d;
+      color: white;
+    }
+
+    .search:focus {
+      border-color: var(--cyan);
+    }
+
+    .feed-item {
+      padding: 24px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .feed-item:last-child {
+      border-bottom: none;
+    }
+
+    .feed-item h3 {
+      margin: 12px 0;
+      font-size: 19px;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    .feed-item p {
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 6px 11px;
+      border: 1px solid rgba(84, 216, 255, 0.3);
+      border-radius: 20px;
+      background: rgba(84, 216, 255, 0.1);
+      color: var(--cyan);
+      font-size: 12px;
+    }
+
+    .meta {
+      font-size: 13px;
+    }
+
+    .status {
+      padding: 24px 0;
+      color: var(--muted);
+    }
+
+    .source-note {
+      margin-top: 24px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    .source-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      margin-top: 12px;
+    }
+
+    footer {
+      padding: 24px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    @media (max-width: 760px) {
+      header {
+        padding: 30px 24px;
+      }
+
+      main {
+        padding: 24px 16px;
+      }
+
+      .stat,
+      .panel {
+        padding: 18px;
+      }
+    }
+
+    /* Compact analyst workspace */
+    header { padding: 18px max(24px, calc((100vw - 1220px)/2)); }
+    .header-content { gap: 14px; }
+    .avatar { width: 56px; height: 56px; border-width: 2px; box-shadow: 0 0 12px rgba(84,216,255,.2); }
+    h1 { font-size: clamp(21px, 2.5vw, 30px); margin: 4px 0; }
+    .eyebrow { font-size: 10px; letter-spacing: 1.4px; }
+    .subtitle { font-size: 13px; }
+    main { max-width: 1260px; padding: 18px 20px 36px; }
+    .development-notice { display:flex; align-items:center; gap:12px; padding: 10px 14px; margin-bottom: 16px; border-left-width:3px; }
+    .development-notice h2 { font-size: 13px; margin:0; flex-shrink:0; }
+    .development-notice p { font-size: 12px; line-height:1.45; }
+    /* Prominent but compact development status */
+    .title-dev-badge { display:inline-block; vertical-align:middle; margin-left:9px; padding:4px 8px; border:1px solid #d7a54c; border-radius:999px; color:#ffd68a; background:rgba(217,160,62,.12); font-size:10px; font-weight:700; letter-spacing:.3px; -webkit-text-fill-color:#ffd68a; white-space:nowrap; }
+    .development-notice { align-items:flex-start; border-left:4px solid #f1bb60; background:rgba(177,140,255,.105); }
+    .development-heading { display:flex; align-items:center; flex-wrap:wrap; gap:8px; flex:0 0 auto; }
+    .development-notice h2 { font-size:14px; color:#fff; }
+    .version-badge { border:1px solid rgba(90,220,170,.6); background:rgba(42,170,119,.14); color:#9ef1c5; border-radius:999px; padding:3px 8px; font-size:10px; font-weight:700; white-space:nowrap; }
+    .development-copy { min-width:0; }
+    .development-copy p { margin:0; }
+    .development-copy .development-disclaimer { margin-top:4px; color:#c2b1ed; font-size:11px; }
+    .toolbar { margin-bottom: 12px; gap: 10px; }
+    .toolbar h2 { font-size: 18px; margin: 0 0 3px; }
+    .toolbar p { font-size: 12px; }
+    .button { padding: 9px 13px; font-size: 12px; }
+    .stats { grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px; margin-bottom: 14px; }
+    .stat { padding: 12px 14px; min-width:0; }
+    .stat-label { font-size: 10px; letter-spacing:.7px; }
+    .stat-value { font-size: 21px; margin: 5px 0 2px; overflow-wrap:anywhere; }
+    .stat-note { font-size: 11px; }
+    .workspace-controls { padding: 12px 14px; margin-bottom: 14px; }
+    .feed-controls { margin: 0 0 10px; gap: 7px; }
+    .filter { padding: 7px 10px; font-size: 12px; }
+    .search { padding: 9px 12px; font-size: 13px; }
+    .workspace { display:grid; grid-template-columns: minmax(0, 1.3fr) minmax(320px, 1fr); gap: 14px; align-items:start; }
+    .workspace .panel { min-width:0; padding: 16px; }
+    .panel-heading { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; }
+    .panel-heading h2 { font-size: 17px; margin:0; }
+    .panel-hint { color:var(--muted); font-size:11px; margin:0 0 10px; }
+    .feed-item { padding: 13px 0; }
+    .feed-item h3 { font-size: 14px; line-height:1.4; margin:7px 0; }
+    .feed-item p { font-size: 12px; line-height:1.5; margin:7px 0; }
+    .tag { font-size: 10px; padding: 3px 7px; }
+    .meta { font-size: 11px !important; }
+    .feed-list { max-height: 590px; overflow-y:auto; scrollbar-color: var(--border) transparent; }
+    .timeline-list { display:grid; gap:8px; }
+    .timeline-entry { border:1px solid var(--border); border-radius:9px; background:#0c1525; overflow:hidden; }
+    .timeline-entry summary { cursor:pointer; list-style:none; display:flex; align-items:center; gap:10px; padding:11px; }
+    .timeline-entry summary::-webkit-details-marker { display:none; }
+    .timeline-entry summary::after { content:'⌄'; color:var(--cyan); margin-left:auto; font-size:17px; }
+    .timeline-entry[open] summary::after { content:'⌃'; }
+    .timeline-date { color:var(--cyan); min-width:58px; font-size:11px; font-weight:700; line-height:1.35; }
+    .timeline-title { min-width:0; font-size:12px; line-height:1.35; font-weight:600; }
+    .timeline-kind { display:block; color:var(--muted); font-size:10px; font-weight:400; margin-top:3px; }
+    .timeline-details { border-top:1px solid var(--border); padding:10px 12px; font-size:12px; line-height:1.6; color:var(--muted); }
+    .timeline-details p { margin:3px 0 8px; }
+    .timeline-actions { display:flex; align-items:center; justify-content:space-between; margin-top:10px; gap:8px; }
+    .subtle-button { border:1px solid var(--border); background:#15243b; color:var(--cyan); padding:7px 10px; border-radius:7px; font-size:12px; }
+    .subtle-button:hover { border-color:var(--cyan); }
+    .timeline-note { color:var(--muted); font-size:11px; line-height:1.5; margin:10px 0 0; }
+    .source-note { margin-top:14px; padding-top:12px; }
+    .source-links { gap:12px; }
+    .status { padding:14px 0; font-size:12px; }
+    @media (max-width: 900px) { .workspace { grid-template-columns:1fr; } .feed-list { max-height:460px; } }
+    @media (max-width: 600px) {
+      header { padding:14px 16px; } main { padding:14px 12px 28px; }
+      .avatar { width:44px; height:44px; } .subtitle { font-size:12px; }
+      .development-notice { display:block; } .development-heading { margin-bottom:7px; } .title-dev-badge { margin-left:3px; }
+      .stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .workspace .panel { padding:12px; } .filter { flex: 1 1 auto; }
+      .feed-list { max-height:420px; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- HEADER -->
+
+  <header>
+    <div class="header-content">
+
+      <img
+        class="avatar"
+        src="https://github.com/gkarnelle.png"
+        alt="Karnelle's GitHub avatar"
+        width="100"
+        height="100"
+      >
+
+      <div>
+        <div class="eyebrow">
+          👽 MISSION CONTROL / TRADE INTELLIGENCE
+        </div>
+
+        <h1>
+          Trade Intelligence Command Center 🛸
+          <span class="title-dev-badge">In Development</span>
+        </h1>
+
+        <p class="subtitle">
+          Your radar for U.S. trade policy,
+          customs regulations, sanctions,
+          and export-control developments.
+        </p>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- DASHBOARD -->
+
+  <main>
+
+    <!-- DEVELOPMENT STATUS: live functionality with ongoing development -->
+    <section class="development-notice" aria-labelledby="development-title">
+      <div class="development-heading">
+        <h2 id="development-title">🚧 Under Active Development</h2>
+        <span class="version-badge">CBP Preview</span>
+      </div>
+      <div class="development-copy">
+        <p>Experimental CBP CSMS preview. This separate page tests operational trade messages before source integration.</p>
+        <p class="development-disclaimer">Research tool only. Verify regulatory requirements against official sources.</p>
+      </div>
+    </section>
+
+
+    <div class="toolbar">
+      <div>
+        <h2>📡 Regulatory Intelligence Radar</h2>
+        <p class="muted">
+          Recent official publications and regulatory developments
+        </p>
+      </div>
+
+      <button
+        id="refresh-button"
+        class="button"
+        type="button"
+      >
+        ↻ Reload Snapshot
+      </button>
+    </div>
+
+    <!-- DASHBOARD OVERVIEW -->
+
+    <div class="stats">
+
+      <div class="stat">
+        <div class="stat-label">DOCUMENTS DISPLAYED</div>
+        <strong class="stat-value" id="document-count">—</strong>
+        <p class="stat-note">Current CBP preview results</p>
+      </div>
+
+      <div class="stat">
+        <div class="stat-label">DATA SOURCE</div>
+        <strong class="stat-value">CBP CSMS</strong>
+        <p class="stat-note">Official U.S. government publications</p>
+      </div>
+
+      <div class="stat">
+        <div class="stat-label">TOPIC COVERAGE</div>
+        <strong class="stat-value">4 Areas</strong>
+        <p class="stat-note">
+          Tariffs, customs, ACE, quotas
+        </p>
+      </div>
+
+      <div class="stat">
+        <div class="stat-label">FEED STATUS</div>
+        <strong class="stat-value" id="feed-status">Connecting</strong>
+        <p class="stat-note" id="last-checked">
+          Awaiting first request
+        </p>
+      </div>
+
+    </div>
+
+    <!-- SHARED CONTROLS -->
+    <section class="panel workspace-controls" aria-label="Shared regulatory filters">
+      <div class="feed-controls" aria-label="Trade topic filters">
+        <button class="filter active" type="button" data-topic="all" aria-pressed="true">All Updates</button>
+        <button class="filter" type="button" data-topic="tariffs" aria-pressed="false">Tariffs &amp; Remedies</button>
+        <button class="filter" type="button" data-topic="customs" aria-pressed="false">Customs &amp; Imports</button>
+        <button class="filter" type="button" data-topic="sanctions" aria-pressed="false">ACE &amp; Systems</button>
+        <button class="filter" type="button" data-topic="exports" aria-pressed="false">Quotas</button>
+      </div>
+      <label for="headline-search" class="muted" style="font-size:11px;display:block;margin-bottom:5px">Search feed and timeline</label>
+      <input id="headline-search" class="search" type="search" placeholder="Search titles, agencies, or summaries...">
+    </section>
+
+    <div class="workspace">
+      <section class="panel" aria-labelledby="feed-heading">
+        <div class="panel-heading"><h2 id="feed-heading">🪐 Latest Trade Developments</h2><span class="tag">CBP CSMS</span></div>
+        <p class="panel-hint">Recent CSMS messages matching your selected topic</p>
+        <div id="regulatory-feed" class="feed-list" aria-live="polite"><p class="status">📡 Scanning the regulatory universe...</p></div>
+      </section>
+      <section class="panel" aria-labelledby="timeline-heading">
+        <div class="panel-heading"><h2 id="timeline-heading">🗓️ Regulatory Timeline</h2><span class="tag" id="timeline-count">— events</span></div>
+        <p class="panel-hint">Message publication dates · select to expand</p>
+        <div id="regulatory-timeline" class="timeline-list" aria-live="polite"><p class="status">Loading timeline...</p></div>
+        <div class="timeline-actions"><span id="timeline-range" class="panel-hint" style="margin:0">Showing recent milestones</span><button id="timeline-more" type="button" class="subtle-button" hidden>Show more</button></div>
+        <p class="timeline-note">Publication dates only. Effective dates and deadlines must be verified in the original bulletin.</p>
+      </section>
+    </div>
+
+    <section class="source-note" aria-label="Sources and limitations">
+      CBP CSMS preview uses a locally collected snapshot for research only. Inclusion does not establish applicability, legal effect, or a compliance obligation. Verify requirements and dates against official publications.
+      <div class="source-links">
+        <a href="https://www.federalregister.gov/" target="_blank" rel="noopener noreferrer">Federal Register</a>
+        <a href="https://www.cbp.gov/" target="_blank" rel="noopener noreferrer">CBP</a>
+        <a href="https://www.bis.gov/" target="_blank" rel="noopener noreferrer">BIS</a>
+        <a href="https://ofac.treasury.gov/" target="_blank" rel="noopener noreferrer">OFAC</a>
+        <a href="https://ustr.gov/" target="_blank" rel="noopener noreferrer">USTR</a>
+      </div>
+      <p>Other agency links are reference resources; no sources are merged in this preview.</p>
+    </section>
+
+  </main>
+
+  <footer>
+    👽 Trade Intelligence Command Center |
+    Official sources • Regulatory awareness
+  </footer>
+
+  <!-- LIVE FEDERAL REGISTER CONNECTION -->
+
+  <script>
+    const API_BASE = "./cbp-preview.json";
+    const TOPICS = {
+      all: 'customs OR tariff OR sanctions OR "export controls"',
+      tariffs: 'tariff OR "trade remedies" OR "antidumping"',
+      customs: 'customs OR "import duties" OR "country of origin"',
+      sanctions: 'sanctions OR "blocked persons"',
+      exports: '"export controls" OR "Export Administration Regulations"'
+    };
+    const feed = document.getElementById("regulatory-feed");
+    const timeline = document.getElementById("regulatory-timeline");
+    const count = document.getElementById("document-count");
+    const timelineCount = document.getElementById("timeline-count");
+    const timelineMore = document.getElementById("timeline-more");
+    const timelineRange = document.getElementById("timeline-range");
+    const status = document.getElementById("feed-status");
+    const checked = document.getElementById("last-checked");
+    const refresh = document.getElementById("refresh-button");
+    const search = document.getElementById("headline-search");
+    const filters = document.querySelectorAll(".filter");
+    let activeTopic = "all";
+    let currentDocuments = [];
+    let requestController = null;
+    let requestNumber = 0;
+    let timelineExpanded = false;
+
+    function messageIn(target, message) {
+      target.replaceChildren();
+      const p = document.createElement("p");
+      p.className = "status";
+      p.textContent = message;
+      target.appendChild(p);
+    }
+    function cleanText(value) {
+      return String(value || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+    }
+    function agencyNames(doc) {
+      return (doc.agencies || []).map(a => a.name || "").filter(Boolean).join(", ");
+    }
+    function officialUrl(doc) {
+      const url = doc.html_url || "";
+      return /^https:\/\/content\.govdelivery\.com\//.test(url) ? url : "https://www.cbp.gov/trade/automated/cargo-systems-messaging-service";
+    }
+    function dateLabel(value) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(value || "")) return value || "Date unavailable";
+      const parts = value.split("-");
+      return new Date(Date.UTC(+parts[0], +parts[1]-1, +parts[2])).toLocaleDateString("en-US", {month:"short", day:"numeric", timeZone:"UTC"});
+    }
+    function matchingDocuments() {
+      const q = search.value.trim().toLowerCase();
+      return currentDocuments.filter(doc => [doc.title, agencyNames(doc), cleanText(doc.abstract)].join(" ").toLowerCase().includes(q));
+    }
+    function renderFeed(docs) {
+      feed.replaceChildren();
+      if (!docs.length) { messageIn(feed, "No documents match your search."); return; }
+      docs.forEach(doc => {
+        const article = document.createElement("article");
+        article.className = "feed-item";
+        const tag = document.createElement("span");
+        tag.className = "tag";
+        tag.textContent = doc.type || "CBP CSMS";
+        const heading = document.createElement("h3");
+        const link = document.createElement("a");
+        link.href = officialUrl(doc);
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = doc.title || "Untitled document";
+        heading.appendChild(link);
+        const meta = document.createElement("p");
+        meta.className = "meta";
+        meta.textContent = "Published: " + (doc.publication_date || "Not listed") + " · " + (agencyNames(doc) || "Agency not listed");
+        article.append(tag, heading, meta);
+        if (doc.abstract) {
+          const summary = document.createElement("p");
+          const words = cleanText(doc.abstract).split(" ");
+          summary.textContent = words.slice(0, 28).join(" ") + (words.length > 28 ? "…" : "");
+          article.appendChild(summary);
+        }
+        feed.appendChild(article);
+      });
+    }
+    function timelineEvents(docs) {
+      const events = [];
+      docs.forEach(doc => {
+        const milestones = [["publication_date", "Publication"]];
+        milestones.forEach(([field, label]) => {
+          if (/^\d{4}-\d{2}-\d{2}$/.test(doc[field] || "")) {
+            events.push({date:doc[field], label, doc});
+          }
+        });
+      });
+      events.sort((a,b) => b.date.localeCompare(a.date) || a.label.localeCompare(b.label));
+      return events;
+    }
+    function renderTimeline(docs) {
+      const events = timelineEvents(docs);
+      timeline.replaceChildren();
+      timelineCount.textContent = events.length + (events.length === 1 ? " event" : " events");
+      const visible = timelineExpanded ? events : events.slice(0, 5);
+      timelineRange.textContent = events.length ? "Showing " + visible.length + " of " + events.length : "No milestones";
+      timelineMore.hidden = events.length <= 5;
+      timelineMore.textContent = timelineExpanded ? "Show less" : "Show more";
+      if (!events.length) { messageIn(timeline, "No dated milestones match this search."); return; }
+      visible.forEach(event => {
+        const details = document.createElement("details");
+        details.className = "timeline-entry";
+        const summary = document.createElement("summary");
+        const date = document.createElement("span");
+        date.className = "timeline-date";
+        date.textContent = dateLabel(event.date);
+        const heading = document.createElement("span");
+        heading.className = "timeline-title";
+        heading.textContent = event.doc.title || "Untitled document";
+        const kind = document.createElement("span");
+        kind.className = "timeline-kind";
+        kind.textContent = event.label + " · " + event.date;
+        heading.appendChild(kind);
+        summary.append(date, heading);
+        const body = document.createElement("div");
+        body.className = "timeline-details";
+        const agency = document.createElement("p");
+        agency.textContent = "Agency: " + (agencyNames(event.doc) || "Not listed");
+        const dates = document.createElement("p");
+        dates.textContent = "Published: " + (event.doc.publication_date || "Not listed") + " · Effective: " + (event.doc.effective_on || "Not listed") + " · Comments close: " + (event.doc.comments_close_on || "Not listed");
+        const link = document.createElement("a");
+        link.href = officialUrl(event.doc);
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = "Read official notice";
+        body.append(agency, dates, link);
+        details.append(summary, body);
+        timeline.appendChild(details);
+      });
+    }
+    function renderDocuments() {
+      const docs = matchingDocuments();
+      count.textContent = docs.length;
+      renderFeed(docs);
+      renderTimeline(docs);
+    }
+    async function loadFeed() {
+      requestNumber += 1;
+      const thisRequest = requestNumber;
+      if (requestController) requestController.abort();
+      const controller = new AbortController();
+      requestController = controller;
+      refresh.disabled = true;
+      currentDocuments = [];
+      count.textContent = "—";
+      timelineCount.textContent = "— events";
+      status.textContent = "Connecting";
+      checked.textContent = "Requesting official publications";
+      messageIn(feed, "📡 Scanning the regulatory universe...");
+      messageIn(timeline, "Loading timeline...");
+      timelineMore.hidden = true;
+      const timeout = setTimeout(() => controller.abort(), 15000);
+      try {
+        const response = await fetch(API_BASE, {signal:controller.signal, cache:"no-store"});
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        const data = await response.json();
+        if (thisRequest !== requestNumber) return;
+        if (!Array.isArray(data.results)) throw new Error("Invalid snapshot");
+        const patterns = {tariffs:/tariff|duties|hts|section 232|section 301/i, customs:/customs|entry|import|broker/i, sanctions:/\bACE\b|CATAIR|maintenance|system/i, exports:/quota/i};
+        currentDocuments = data.results.filter(d => activeTopic === "all" || patterns[activeTopic].test(d.title + " " + (d.abstract || "")));
+        currentDocuments.sort((a,b) => (b.publication_date || "").localeCompare(a.publication_date || ""));
+        status.textContent = "Snapshot loaded";
+        checked.textContent = "Collected " + (data.collected_at || "Unknown");
+        timelineExpanded = false;
+        renderDocuments();
+      } catch (error) {
+        if (thisRequest !== requestNumber) return;
+        console.error("CBP preview:", error);
+        status.textContent = "Unavailable";
+        checked.textContent = "Unable to retrieve documents";
+        count.textContent = "—";
+        messageIn(feed, "⚠️ CBP snapshot unavailable. Run the collector and serve this folder locally.");
+        messageIn(timeline, "Timeline unavailable until the feed reconnects.");
+        timelineCount.textContent = "— events";
+        timelineMore.hidden = true;
+      } finally {
+        clearTimeout(timeout);
+        if (thisRequest === requestNumber) refresh.disabled = false;
+      }
+    }
+    filters.forEach(button => button.addEventListener("click", () => {
+      activeTopic = button.dataset.topic;
+      filters.forEach(other => {
+        const selected = other === button;
+        other.classList.toggle("active", selected);
+        other.setAttribute("aria-pressed", String(selected));
+      });
+      search.value = "";
+      timelineExpanded = false;
+      loadFeed();
+    }));
+    search.addEventListener("input", () => { timelineExpanded = false; if (status.textContent === "Snapshot loaded") renderDocuments(); });
+    timelineMore.addEventListener("click", () => { timelineExpanded = !timelineExpanded; renderTimeline(matchingDocuments()); });
+    refresh.addEventListener("click", loadFeed);
+    loadFeed();
+  </script>
+
+</body>
+</html>
