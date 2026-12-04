@@ -1,0 +1,64 @@
+
+name: CBP Intelligence - Experimental
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cbp-data-collection
+  cancel-in-progress: false
+
+jobs:
+  collect-cbp:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Collect CBP CSMS messages
+        run: python collect_cbp.py
+
+      - name: Validate collected data
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          path = Path("cbp-preview.json")
+          data = json.loads(path.read_text())
+          results = data.get("results", [])
+
+          if not isinstance(results, list) or not results:
+              raise SystemExit("No valid CBP results collected.")
+
+          for row in results:
+              if not row.get("title") or not row.get("html_url"):
+                  raise SystemExit("Incomplete CBP record.")
+
+          print(f"Validated {len(results)} CBP messages.")
+          print(json.dumps(results[:3], indent=2))
+          PY
+
+      - name: Commit updated CBP data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add cbp-preview.json
+
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "data: Update experimental CBP intelligence feed"
+            git push
+          fi
