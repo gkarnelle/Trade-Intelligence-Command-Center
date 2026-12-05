@@ -603,7 +603,7 @@
     const checked = document.getElementById("last-checked");
     const refresh = document.getElementById("refresh-button");
     const search = document.getElementById("headline-search");
-    const filters = document.querySelectorAll(".filter");
+    const filters = document.querySelectorAll("button.filter[data-topic]");
     let activeTopic = "all";
     let currentDocuments = [];
     let requestController = null;
